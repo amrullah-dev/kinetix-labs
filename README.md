@@ -6,6 +6,18 @@ Dibangun dengan **Laravel 12**, **Three.js**, **GSAP ScrollTrigger**, dan **Leni
 
 > Semua nama perusahaan, rute, jadwal, dan harga di proyek ini fiktif dan dibuat hanya sebagai showcase.
 
+![Hero KINETIX TRANS: kartu kaca dengan headline dan bus 3D di atas jalan](docs/screenshots/hero.png)
+
+## Screenshot
+
+| Layanan | Rute populer |
+| --- | --- |
+| ![Bento grid layanan dengan bus melintas di kanan judul](docs/screenshots/capabilities.png) | ![Kartu rute bergaya papan keberangkatan](docs/screenshots/routes.png) |
+| **Cara pesan** | **Tentang kami** |
+| ![Langkah pemesanan dengan peta rute 3D dan token bus](docs/screenshots/process.png) | ![Kartu statistik armada dan lokasi pool](docs/screenshots/studio.png) |
+| **Pesan atau tanya** | **Mobile** |
+| ![Form pemesanan dengan input bergaya filled](docs/screenshots/contact.png) | <img src="docs/screenshots/mobile.png" alt="Tampilan hero di layar mobile" width="260"> |
+
 ---
 
 ## Fitur
