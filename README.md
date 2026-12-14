@@ -1,59 +1,135 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KINETIX TRANS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Company profile interaktif untuk operator **travel dan bus antarkota fiktif** dengan pool di Jakarta dan Bandung. Sebuah bus 3D yang dibuat sepenuhnya dari kode berjalan di belakang halaman dan berganti sudut kamera di setiap section. Saat masuk ke bagian "Cara pesan", bus menyusut menjadi token yang melaju di atas peta rute yang tergambar mengikuti scroll.
 
-## About Laravel
+Dibangun dengan **Laravel 12**, **Three.js**, **GSAP ScrollTrigger**, dan **Lenis**. Tampilannya memakai bento grid, kartu kaca (glassmorphism) terang, dan latar aurora pastel. Form pemesanan tersimpan ke SQLite.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> Semua nama perusahaan, rute, jadwal, dan harga di proyek ini fiktif dan dibuat hanya sebagai showcase.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur
 
-## Learning Laravel
+- **Scene 3D procedural.** Bus, jalan, marka, tiang, dan peta rute dibuat dari geometry Three.js tanpa file model eksternal. Bus dirender dengan bayangan dan roda yang berputar sesuai kecepatan.
+- **Koreografi scroll.** Setiap section punya pose sendiri (posisi bus, arah, kecepatan, dan kamera). Perpindahan antar pose di-scrub oleh ScrollTrigger, dan pose tetap benar saat halaman dibuka langsung di tengah atau di-reload.
+- **Peta rute.** Di section "Cara pesan", rute Jakarta–Bandung–Tasikmalaya–Yogyakarta tergambar mengikuti scroll, dan token bus berjalan di sepanjang garisnya.
+- **UI bento dan glassmorphism.** Kartu semi-transparan dengan blur di atas latar aurora pastel yang bergerak pelan.
+- **Form pemesanan.** Validasi di klien dan di server dengan pesan Bahasa Indonesia, dilengkapi honeypot anti-bot dan rate limit 5 request per menit. Form tetap bisa dikirim tanpa JavaScript.
+- **Aksesibilitas.** Mengikuti `prefers-reduced-motion` (hanya merender satu frame diam), punya skip link, fokus keyboard yang terlihat, dan `aria-live` untuk status form.
+- **Hemat resource.** Render loop berhenti saat tab tidak aktif, dan HUD di pojok kanan bawah menampilkan FPS nyata.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Tech stack
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Lapisan | Teknologi |
+| --- | --- |
+| Backend | Laravel 12, PHP 8.2+, Eloquent, Form Request |
+| Database | SQLite |
+| Frontend | Blade, Tailwind CSS v4, Vite 7 |
+| 3D & motion | Three.js, GSAP + ScrollTrigger, Lenis |
+| Ikon | Lucide (hanya ikon yang dipakai yang masuk bundle) |
+| Test | PHPUnit (feature test) |
 
-## Laravel Sponsors
+## Struktur proyek
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```text
+app/
+├── Http/Controllers/CompanyProfileController.php   # index() halaman, store() inquiry
+├── Http/Requests/StoreInquiryRequest.php           # validasi + pesan Bahasa Indonesia
+└── Models/Inquiry.php
+config/kinetix.php                                  # semua konten: layanan, rute, metrik, opsi form
+database/migrations/xxxx_create_inquiries_table.php
+resources/
+├── css/app.css                                     # design token, aurora, glass, komponen
+├── js/
+│   ├── app.js                                      # boot: Lenis, scene, animasi, form, ikon
+│   ├── three/
+│   │   ├── SceneManager.js                         # renderer, kamera, cahaya, render loop, FPS
+│   │   ├── HeroSculpture.js                        # bus, jalan, dan peta rute procedural
+│   │   └── ScrollChoreography.js                   # keyframe pose per section
+│   └── dom/
+│       ├── animations.js                           # intro hero, reveal, counter, HUD, jam
+│       └── contactForm.js                          # submit via fetch + error inline
+└── views/
+    ├── layouts/app.blade.php                       # layer aurora, canvas, dan DOM
+    ├── partials/navbar.blade.php
+    └── home.blade.php
+routes/web.php
+tests/Feature/InquiryTest.php
+```
 
-### Premium Partners
+Canvas WebGL berada di layer `fixed` yang terpisah dari DOM yang di-scroll. Modul 3D tidak pernah membaca posisi scroll secara langsung. Ia hanya membaca angka di objek `state`, dan `ScrollChoreography` yang men-tween angka tersebut.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Kebutuhan
 
-## Contributing
+- PHP 8.2+ dengan ekstensi `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`
+- Composer 2
+- Node.js 20.19+ dan npm
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Instalasi
 
-## Code of Conduct
+```bash
+git clone https://github.com/<username>/kinetix-labs.git
+cd kinetix-labs
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+composer install
+npm install
 
-## Security Vulnerabilities
+cp .env.example .env            # Windows PowerShell: Copy-Item .env.example .env
+php artisan key:generate
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Buat file database SQLite kosong
+touch database/database.sqlite  # Windows PowerShell: New-Item database/database.sqlite
+php artisan migrate
 
-## License
+npm run build
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Menjalankan
+
+**Dengan `artisan serve`**
+
+```bash
+php artisan serve
+```
+
+Buka `http://localhost:8000`.
+
+**Dengan XAMPP (Apache)**
+
+Letakkan proyek di `htdocs`, jalankan `npm run build`, lalu buka `http://localhost/kinetix-labs/public`. Asset hasil build memakai base path relatif, jadi tetap jalan dari sub-folder.
+
+**Mode development (hot reload)**
+
+```bash
+php artisan serve
+npm run dev
+```
+
+## Test
+
+```bash
+php artisan test
+```
+
+Test mencakup render halaman, penyimpanan inquiry via JSON dan form biasa, field opsional, validasi dan pesan Bahasa Indonesia, honeypot, serta rate limit.
+
+## Mengubah konten
+
+Semua teks dan data (layanan, rute, langkah pemesanan, metrik, lokasi pool, dan opsi form) ada di [`config/kinetix.php`](config/kinetix.php). Key di `inquiry.services` dan `inquiry.passengers` sekaligus menjadi whitelist validasi, jadi menambah opsi di sana otomatis diterima oleh server.
+
+Pose 3D per section diatur di objek `KEYFRAMES` di [`resources/js/three/ScrollChoreography.js`](resources/js/three/ScrollChoreography.js). Setiap pose adalah sekumpulan angka, misalnya `offsetX`, `yaw`, `speed`, `route`, dan posisi kamera.
+
+## API
+
+| Method | Path | Keterangan |
+| --- | --- | --- |
+| `GET` | `/` | Halaman company profile |
+| `POST` | `/inquiries` | Simpan permintaan pemesanan. Membalas `201` + JSON `{ message, reference }` untuk request JSON, atau redirect ke `/#contact` untuk form biasa. Dibatasi 5 request per menit. |
+
+Field yang diterima: `name`, `email`, `phone` (opsional), `service`, `passengers` (opsional), `travel_date` (opsional, `Y-m-d`, tidak boleh sebelum hari ini), dan `message`. IP pengirim tidak disimpan mentah, hanya sebagai hash HMAC.
+
+## Catatan
+
+- **Reduced motion.** Jika sistem operasi mengaktifkan "kurangi animasi", halaman hanya merender satu frame 3D diam tanpa smooth scroll. Untuk melihat animasi penuh saat QA, tambahkan `?motion=full` di URL.
+- **Performa.** Efek `backdrop-filter` di atas canvas yang dirender setiap frame cukup berat untuk GPU. Di perangkat lemah, FPS bisa turun di bawah 60.
+- **Fallback.** Jika WebGL tidak tersedia, latar aurora tetap tampil dan seluruh konten tetap bisa dipakai.
